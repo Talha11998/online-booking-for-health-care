@@ -1,0 +1,157 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+    .btn_book {
+  background-color: #007BFF;  /* Bright blue */
+  color: white;
+  padding: 8px 16px;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  margin-top: 50px;
+}
+
+/* Hover effect */
+.btn_book:hover {
+  background-color: #0056b3;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+}
+
+/* Active effect when clicked */
+.btn_book:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+<body>
+    <h1 style="text-align: center">Welcome to Mytri Hospitals</h1>
+    <button id="bookbtn" class="btn_book">Book Slot</button>
+</body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
+<script>
+     document.getElementById('bookbtn').addEventListener('click',()=>{
+        const form1=document.createElement('form');        
+        axios.get('localhost:3000/slots').then(result =>{
+        displayslots(result.data);
+        })
+     })
+</script>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Static Header</title>
+  <style>
+    /* Reset default styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    /* Header styling */
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #007BFF;
+      padding: 10px 20px;
+      color: white;
+    }
+
+    .main-header button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* Navigation menu */
+    .main-header__nav ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+
+    .main-header__nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      padding: 6px 12px;
+      border-radius: 4px;
+      transition: background 0.3s;
+    }
+
+    /* Hover effect */
+    .main-header__nav a:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Optional: mobile responsive menu */
+    @media (max-width: 768px) {
+      .main-header__nav ul {
+        flex-direction: column;
+        display: none; /* hide menu by default */
+        background-color: #007BFF;
+        position: absolute;
+        top: 60px;
+        right: 0;
+        width: 200px;
+      }
+
+      .main-header__nav ul.show {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="main-header">
+  <button id="side-menu-toggle">Menu</button>
+  <nav class="main-header__nav">
+    <ul class="main-header__item-list">
+      <li class="main-header__item"><a href="/Enquiry">Enquiry</a></li>
+      <li class="main-header__item"><a href="/book">Manage my bookings</a></li>
+      <li class="main-header__item"><a href="/user/loyaltyprogram">Loyalty Program</a></li>
+      <li class="main-header__item"><a href="/Testimonials">Testimonials</a></li>
+      <li class="main-header__item"><a href="/admin">Admin</a></li>
+      <li class="main-header__item"><a href="/logout" id="logoutBtn">logout</a></li>
+
+    </ul>
+  </nav>
+</header>
+
+<script>
+  // Toggle mobile menu
+  const toggleBtn = document.getElementById('side-menu-toggle');
+  const menu = document.querySelector('.main-header__nav ul');
+
+  toggleBtn.addEventListener('click', () => {
+    menu.classList.toggle('show');
+  });
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  logoutBtn.addEventListener("click", async (e) => {
+    e.preventDefault(); 
+        window.location.href = "/loginpage";
+  });
+</script>
+
+</body>

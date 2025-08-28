@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        #bookaslot {
+           background-color: rgb(5, 185, 5);
+           padding : 15px 40px;
+           font-weight: bold;
+           border-radius:7px;
+           color: white;
+        }
+        .slot-item {
+  background: #28a745;
+  color: white;
+  padding: 10px 10px;
+  border-radius: 5px;
+  margin: 5px 0;
+  cursor: pointer;
+  width:150px;
+}
+.book-btn{
+    width:15px;
+    height:7px;
+    color:white;   
+}
+#cancel{
+           position: absolute;  
+           top: 280px;             
+           left: 10px;
+            background: #07fc40;
+            color: white;
+            padding: 10px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            width:150px;
+            height:45px;
+            margin-bottom:20px;
+
+        }
+
+        #container {
+  display: flex;
+  flex-direction: column; /* ensures items stack vertically */
+  gap: 15px; /* space between appointments */
+}
+
+.appointment {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  background-color: #f9f9f9;
+}
+
+.cancelBtn {
+  margin-top: 10px; /* pushes button below appointment info */
+  padding: 5px 15px;
+  background-color: red;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+    </style>
+</head>
+<body>
+    <form id="form">
+    </br><br>
+    <input type="date" name="date">
+    <br><br>
+    <button id="bookaslot" type="submit">Book a Slot</button>
+    </form>
+    <div class="container">
+        <ol id="orderedlist"></ol>
+    </div>
+    </br><br>
+    <br><br>
+    <button id="cancel" type="button">cancel</button>
+    <div id="container">
+        <ol id="orderedlist1"></ol>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
+    <script>
+      document.getElementById("form").addEventListener('submit',(event)=>{
+      event.preventDefault();
+      const selectedDate = document.querySelector('input[name="date"]').value;
+      console.log('Button clicked! Selected date:', selectedDate);
+      axios.get(`http://localhost:3000/availability?selectedDate=${selectedDate}`).then(result=>{
+         console.log("result",result.data,result);
+         displaySlots(result,selectedDate);
+         })
+         .catch((error)=>{
+          console.log(error);
+         })
+         }) 
+      function displaySlots(result,selectedDate) {
+     const orderedlist = document.getElementById('orderedlist');
+     orderedlist.innerHTML = ""; // clear old list first
+
+     result.data.forEach(a => {
+     a.slots.forEach(slot => {
+      const li = document.createElement('li');
+      li.textContent = slot; 
+      li.classList.add("slot-item"); 
+      const button=document.createElement('button');
+       button.textContent='Book';
+       button.classList.add('book-btn'); 
+       button.addEventListener('click', () => {
+        alert(`You selected slot: ${slot}`);
+        let token = localStorage.getItem("token");
+        axios.post("http://localhost:3000/bookSlot", { slot ,selectedDate},{headers: { Authorization: token }})
+          .then(res => console.log("Booked:", res.data,selectedDate))
+          .catch(err => console.error(err));
+      });
+      li.appendChild(button);
+      orderedlist.appendChild(li);
+    });
+  });
+}
+ 
+document.getElementById('cancel').addEventListener('click',()=>{
+    let token = localStorage.getItem("token");
+        axios.post("http://localhost:3000/cancelSlot",{},{headers: { Authorization: token }})
+          .then(result=>{
+         console.log("result",result.data,result);
+         displaybookedSlots(result);
+         })
+         .catch((error)=>{
+          console.log(error);
+         })
+});
+
+function displaybookedSlots(result){
+  const container = document.getElementById("container");
+   result.data.forEach(app=>{
+    const div = document.createElement("div");
+  div.classList.add("appointment");
+
+  div.innerHTML = `
+    <p>Appointment ID: ${app.appointment_id}</p>
+    <p>Date: ${app.date}</p>
+    <p>Time: ${app.time}</p>
+    <p>Status: ${app.status}</p>
+  `;
+
+  // Create Cancel button
+  const cancelBtn = document.createElement("button");
+  cancelBtn.textContent = "Cancel";
+  cancelBtn.classList.add("cancelBtn");
+  cancelBtn.dataset.appointmentId = app.appointment_id;
+  cancelBtn.dataset.time= app.time;
+
+  div.appendChild(cancelBtn);
+  container.appendChild(div);
+   })
+}
+
+container.addEventListener("click", async (e) => {
+  if (e.target.classList.contains("cancelBtn")) {
+    const appointmentId = e.target.dataset.appointmentId;
+    const time=e.target.dataset.time;
+
+    try {
+      const token = localStorage.getItem("token"); // JWT token
+      const res = await axios.post(
+        "http://localhost:3000/cancelbookedSlot",
+        { appointment_id: appointmentId,time:time},
+        { headers: { Authorization: token } }
+      );
+
+      console.log("Cancelled:", res.data);
+
+      // Optionally remove the appointment from UI
+      e.target.parentElement.remove();
+
+    } catch (err) {
+      console.error(err);
+    }
+  }
+});
+    </script>
+</body>
+</html>

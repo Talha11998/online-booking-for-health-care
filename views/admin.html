@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    form {
+      background: #fff;
+      padding: 20px 30px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      width: 350px;
+    }
+
+    form h2 {
+      margin-bottom: 20px;
+      font-size: 20px;
+      text-align: center;
+      color: #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 5px rgba(0,123,255,0.3);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+    .reprtbtn {
+      padding: 12px;
+      background: #007bff;
+      color: white;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      /* transition: background 0.3s;  */
+      width:180px;
+    }
+    .container {
+  display: flex;
+  flex-direction: column; 
+}
+    </style>
+</head>
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
+    <form id="form">
+        <h2>Change Timings of Staff:</h2>
+        <input type="number" placeholder="staff_id" name="staff_id">
+        <input type="text"   placeholder="start_time" name="start_time">
+        <input type="text" placeholder="end_time" name="end_time">
+        <button type="submit">submit</button>
+    </form>
+    <div class="container">
+    <button type="button" class="reprtbtn" id="button">Show Report</button>
+    <h5 id="header1">DailyReport:</h5>
+    <h5 id="header2">MonthlyReport:</h5>
+    <h5 id="header3">YearlyReport:</h5>
+    </div>
+    <script>
+    document.getElementById("form").addEventListener("submit", async function(event) {
+    event.preventDefault(); 
+    const staff_id = event.target.staff_id.value;
+    const start_time = event.target.start_time.value;
+    const end_time = event.target.end_time.value;
+
+    console.log("Form Data:", { staff_id, start_time, end_time });
+
+    try {
+      const response = await fetch("staff/update-hours", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ staff_id, start_time, end_time })
+      });
+    }
+    catch{
+        console.log(err);
+    }
+})
+
+document.getElementById("button").addEventListener('click',()=>{
+    axios.post("http://localhost:3000/report").then((result)=>{
+        console.log(result,"result");
+    display(result);
+    })
+    .catch((err)=>{
+        console.log(err);
+    })
+})
+
+function display(result){
+   
+    console.log(result,"result");
+    const[dailyReport,monthlyReport,yearlyReport]=result.data.report; 
+    document.getElementById("header1").innerHTML+=dailyReport;
+    document.getElementById("header2").innerHTML+=monthlyReport;
+    document.getElementById("header3").innerHTML+=yearlyReport;
+
+}
+</script>
+</body>
+</html>

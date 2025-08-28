@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+       .login-btn {
+  background-color: #4CAF50;
+  color: white;             
+  padding: 4px 10px;         
+  border: none;               
+  border-radius: 8px;         
+  font-size: 16px;           
+  font-weight: bold;          
+  cursor: pointer;            
+  transition: background-color 0.3s, transform 0.2s; 
+}
+
+.login-btn:hover {
+  background-color: #45a049;  
+  transform: scale(1.05);     
+}
+
+.login-btn:active {
+  background-color: #3e8e41;
+  transform: scale(0.98);     
+}
+.input-field {
+  padding: 12px;
+  border: 1px solid #ccc;    
+  border-radius: 6px;        
+  font-size: 16px;
+  outline: none;             
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+/* On focus */
+.input-field:focus {
+  border-color: #4CAF50;   
+  box-shadow: 0 0 5px rgba(76, 175, 80, 0.4); 
+}
+    </style>
+</head>
+<body>
+    <h2>Login:</h2>
+    <form id="loginform">
+    <label for="email">Enter your email:</label>
+    <input type="email" id="email" class="input-field" name="email">
+    <label for="password">Enter your password:</label>
+    <input type="text"  id="password" class="input-field" name="password">
+    <button type="submit" class="login-btn">Login</button>
+    </form>
+    <p class="switch-text">
+    Don’t have an account? <a href="/signuppage" id="showSignup">Sign up</a></p>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
+    <script>
+      const loginform=document.getElementById('loginform');
+      loginform.addEventListener('submit',async function(e){
+        e.preventDefault();
+        const loginDetails = {
+          email: e.target.email.value,
+          password: e.target.password.value,
+        };
+        console.log("loginDetails",loginDetails);
+        axios
+          .post("http://localhost:3000/user/logindetails", loginDetails)
+          .then((response) => {
+            alert(response.data.message);
+            localStorage.setItem("token", response.data.token);
+            window.location.href = "./homepage.html";
+          })
+          .catch((err) => {
+            console.log(JSON.stringify(err));
+          });
+      })
+    </script>
+</body>
+</html>

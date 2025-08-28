@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <button id="button" type="button">Show my points</button>
+    <h4 id="header"></h4>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
+<script>
+    document.getElementById('button').addEventListener('click',()=>{
+        let token=localStorage.getItem('token');
+        axios.post("http://localhost:3000/user/loyalty",{},{headers:{Authorization:token}}).then((result)=>{
+            display(result);
+            console.log("result",result);
+        })
+        .catch((err)=>{
+            console.log(err);
+        })
+    })
+    function display(result)
+    {
+    console.log("result.data.arr",result.data.arr);
+
+     const [no_of_books,total_points] = result.data.arr;
+     console.log("no_of_books","total_points",no_of_books,total_points);
+     document.getElementById('header').innerHTML=`Your Total number of bookings are ${no_of_books},total points are ${total_points}`;
+    }
+</script>
+</body>
+</html>

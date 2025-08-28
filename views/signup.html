@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form id="signupform">
+      <h2>Sign Up</h2>
+      <input type="text" placeholder="Username" class="input-field" name="UserName" required>
+      <input type="email" placeholder="Email" class="input-field" name="Email" required>
+      <input type="password" placeholder="Password" class="input-field" name="Password" required>
+      <button type="submit" class="login-btn">Sign Up</button>
+      <form>
+      <p class="switch-text">
+        Already have an account? <a href="/loginpage" id="showLogin">Login</a>
+      </p>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
+      <script>
+      const signupform = document.getElementById('signupform');
+      signupform.addEventListener('submit',async function(e){
+        e.preventDefault();
+        const signUpDetails = {
+          name: e.target.UserName.value,
+          email: e.target.Email.value,
+          password: e.target.Password.value
+        };
+        console.log("signUpDetails",signUpDetails);
+        axios.post("http://localhost:3000/user/signingup", signUpDetails)
+          .then((response) => {
+            alert(response.data.message);
+          })
+          .catch((err) => {
+            console.log(JSON.stringify(err));
+          });
+      });
+    </script>
+</body>
+</html>
